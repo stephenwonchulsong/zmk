@@ -1,0 +1,5 @@
+config SHIELD_36CHBRULPMIX_LEFT
+	def_bool $(shields_list_contains,36chbrulpmix_left)
+
+config SHIELD_36CHBRULPMIX_RIGHT
+	def_bool $(shields_list_contains,36chbrulpmix_right)

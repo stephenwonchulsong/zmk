@@ -1,0 +1,122 @@
+/*
+ * Copyright (c) 2020 The ZMK Contributors
+ *;
+ * SPDX-License-Identifier: MIT
+
+west build -d build/36chbrulpmix_l -p -b xiao_ble//zmk -- -DSHIELD=36chbrulpmix_left
+west build -d build/36chbrulpmix_r -p -b xiao_ble//zmk -- -DSHIELD=36chbrulpmix_right
+west build -d build/xiao_ble_reset -p -b xiao_ble//zmk -- -DSHIELD=settings_reset
+
+docker cp naughty_cohen:/workspaces/zmk/app/build/36chbrulpmix_l/zephyr/zmk.uf2 "/Users/song100/Library/Mobile Documents/com~apple~CloudDocs/Keyboard/36firmware/36chbrulpmix_left.uf2"
+docker cp naughty_cohen:/workspaces/zmk/app/build/36chbrulpmix_r/zephyr/zmk.uf2 "/Users/song100/Library/Mobile Documents/com~apple~CloudDocs/Keyboard/36firmware/36chbrulpmix_right.uf2"
+docker cp naughty_cohen:/workspaces/zmk/app/build/xiao_ble_reset/zephyr/zmk.uf2 "/Users/song100/Library/Mobile Documents/com~apple~CloudDocs/Keyboard/36firmware/36chbrulpmix_reset.uf2"
+ */
+
+/*
+One-shot from outside of docker:
+
+C=naughty_cohen
+OUT="/Users/song100/Library/Mobile Documents/com~apple~CloudDocs/Keyboard/36firmware"
+[[ "$(docker inspect -f '{{.State.Running}}' $C 2>/dev/null)" == true ]] || docker start $C && \
+docker exec -w /workspaces/zmk/app $C bash -lc '
+  west build -d build/36chbrulpmix_l -p -b xiao_ble//zmk -- -DSHIELD=36chbrulpmix_left && \
+  west build -d build/36chbrulpmix_r -p -b xiao_ble//zmk -- -DSHIELD=36chbrulpmix_right && \
+  west build -d build/xiao_ble_reset -p -b xiao_ble//zmk -- -DSHIELD=settings_reset
+' && \
+docker cp $C:/workspaces/zmk/app/build/36chbrulpmix_l/zephyr/zmk.uf2 "$OUT/36chbrulpmix_left.uf2" && \
+docker cp $C:/workspaces/zmk/app/build/36chbrulpmix_r/zephyr/zmk.uf2 "$OUT/36chbrulpmix_right.uf2" && \
+docker cp $C:/workspaces/zmk/app/build/xiao_ble_reset/zephyr/zmk.uf2 "$OUT/36chbrulpmix_reset.uf2"
+
+*/
+
+// Macros, behaviors, combos, and global settings are in:
+#include "../369p/369p_behaviors.dtsi"
+
+// ------------------------------------------------------------------
+// Keymap layers
+// ------------------------------------------------------------------
+// Bindings are 3610ulpred's, minus its position 37 (the v10 right half's
+// SW45, RC(3,8)): this right half is the older ULP PCB, which has no switch
+// there. Positions 0-35 keep the 369ulptp/3610ulpred order (combos in
+// 369p_behaviors.dtsi depend on this). The last line of every layer is the
+// left half's v10 center thumb key, position 36 (SW120, RC(3,1)). In every
+// layer, position 36 (SW120) carries the same binding as position 30 (SW116),
+// the third key of the bottom row.
+/{
+    keymap {
+        compatible = "zmk,keymap";
+
+        qwerty_layer {
+            bindings = <
+                    &kp W           &kp E               &kp R               &kp T           &tns N7 Y         &tns N8 U         &tns N9 I        &tns PLUS O
+    &kp Q           &bhm LCTL S     &mnl mouse D        &mnl extra F        &kp G           &tns N4 H         &tns N5 J         &tns N6 K        &tns MINUS L &bhm LSHFT P
+    &bhm LALT A     &bhm LCTRL X    &bhm LALT C         &bhm LGUI V         &bhm LGUI B     &tns N1 N         &tns N2 M         &comlpar_ht N3 0 &dotrpar     &qmt_t RSHFT SEMI
+    &bhm LSHFT Z                    &gresc_f17 F17 0    &qlt lower BSPC  &tabgui 0 RET   &qlt_t raise SPACE  &lt raise TAB     &kp F18                       &mt RSHFT FSLH
+    &qlt lower BSPC
+                >;
+        };
+        colemnk_layer {
+            bindings = <
+                    &trans          &trans              &trans              &trans          &trans              &trans              &trans          &trans
+    &trans          &trans          &trans              &trans              &trans          &trans              &trans              &trans          &trans              &trans
+    &trans          &trans          &trans              &trans              &trans          &trans              &trans              &trans          &trans              &trans
+    &trans                          &trans              &trans              &trans          &trans              &trans              &trans                              &trans
+    &trans
+            >;
+        };
+        lower_layer {
+            bindings = <
+                        &lefttop        &toptop             &righttop           &kp LG(LS(N5))  &tns AMPS N7        &tns ASTRK N8       &tns LT N9      &kp PLUS
+    &kp LG(LS(LC(DOT))) &leftleft       &centercenter       &rightright         &R1WR2W         &tns DLLR N4        &tns PRCNT N5       &tns CARET N6   &kp MINUS           &kp EQUAL
+    &kp F17    &leftbot &botbot             &rightbot           &bhm LGUI B     &tns EXCL N1        &tns AT N2          &tns POUND N3   &kp DOT             &mt RSHFT EQUAL
+    &kp F19    &mkp MB2 &tabgui 0 RET                 &qlt lower BSPC &qlt_t adjust N0        &lt adjust TAB      &kp F18                             &mt RSHFT FSLH
+    &tabgui 0 RET
+    >;
+        };
+        raise_layer {
+            bindings = <
+                    &kp F2          &kp F3              &kp F4              &kp F5          &kp F6              &kp F7              &kp UP          &kp F9
+    &kp F1          &kp LCTL        &kp LALT            &kp LGUI            &none           &kp LC(LS(GRAVE))     &kp LEFT            &kp DOWN        &kp RIGHT           &kp RET
+    &kp LSHFT       &bhm LCTRL X    &bhm LALT C         &bhm LGUI V         &bhm LGUI B     &tns LBRC LBKT      &tns RBRC RBKT      &kp SQT         &kp DQT             &mt RSHFT RIGHT
+    &bhm LSHFT Z                    &trans              &trans                        &qlt adjust DEL &qlt_t raise SPACE    &lt raise TAB       &trans                              &mt RSHFT BSLH
+    &trans
+    >;
+        };
+        adjust_layer {
+            bindings = <
+                    &none           &none               &out OUT_TOG        &bt BT_CLR_ALL  &kp AMPS            &kp ASTRK           &LR_PAR         &kp EQUAL
+    &bt BT_SEL 0    &bt BT_SEL 1    &bt BT_SEL 3        &bt BT_SEL 3        &bt BT_CLR      &kp DLLR            &kp PRCNT           &kp CARET       &kp UNDER           &kp PIPE
+    &bhm LSHFT C_VOL_UP &bhm LCTRL X &bhm LALT C        &bhm LGUI V         &bhm LGUI B     &kp EXCL            &kp AT              &kp POUND       &none               &mt RSHFT BSLH
+    &bhm LSHFT C_VOL_DN             &trans              &trans                        &qlt adjust DEL &qlt_t adjust SPACE    &lt adjust TAB      &trans                              &mt RSHFT BSLH
+    &trans
+    >;
+        };
+        commandlayer_layer {
+            bindings = <
+                    &arcwindow      &kp E               &bhm LSHFT R        &kp T           &kp Y               &kp U               &kp I           &kp O
+    &qtab2 0 TAB    &kp S           &kp D               &kp F               &kp G           &kp H               &kp J               &kp K           &kp L               &kp RET
+    &bhm LSHFT A    &bhm LCTRL X    &bhm LALT C         &tappaste           &bhm LGUI B     &kp N               &bhm LALT M         &comlpar        &dotrpar            &kp SEMI
+    &bhm LSHFT Z                    &mkp MB1            &kp RET          &kp BSPC        &kp SPACE           &lt raise TAB       &kp ESC                             &mt RSHFT FSLH
+    &kp RET
+    >;
+        };
+        extra_layer {
+            bindings = <
+                    &kp W           &kp E               &kp R               &kp T           &kp AMPS            &kp U               &kp HOME           &kp O
+    &kp Q           &bhm LGUI S     &mt mouse LG(LS(SPACE)) &mo extra       &kp G           &kp PG_DN           &kp F18             &kp END           &textit             &bhm LSHFT P
+    &kp LC(LEFT)    &bhm LCTRL X    &copypaste          &bhm LGUI V         &textbf         &kp LBRC            &kp RBRC            &kp GRAVE       &kp SQT             &rightminusgt
+    &parencite                      &gresc_f17 F17 0      &kp LS(LC(LA(LG(RET)))) &qlt lower DEL               &kp LS(LC(LA(LG(SPACE)))) &kp LS(LC(LA(LG(TAB)))) &kp CAPS         &mt RSHFT BSLH
+    &kp LS(LC(LA(LG(RET))))
+                >;
+        };
+        mouse_layer {
+            bindings = <
+                    &kp LG(LA(LEFT)) &mkp MB4           &kp LG(LA(RIGHT))   &kp T           &msc SCRL_UP        &msc SCRL_LEFT      &mmv MOVE_UP    &msc SCRL_RIGHT
+    &kp LG(LEFT)    &mkp MB2        &mo mouse           &mkp MB1            &kp LG(RIGHT)   &msc SCRL_DOWN      &mmv MOVE_LEFT      &mmv MOVE_DOWN  &mmv MOVE_RIGHT     &bhm LCTL P
+    &msc SCRL_UP    &bhm LCTRL X    &bhm LALT C         &bhm LGUI V         &bhm LGUI B     &kp LBRC            &kp RBRC            &kp GRAVE       &kp SQT             &mnl mouse SEMI
+    &msc SCRL_DOWN                  &mkp MB1            &kp RET                       &qlt lower BSPC &mkp MB1            &mkp MB2            &kp CAPS                            &mt RSHFT BSLH
+    &kp RET
+                >;
+        };
+    };
+};
